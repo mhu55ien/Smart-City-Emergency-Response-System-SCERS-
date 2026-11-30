@@ -1,8 +1,14 @@
 package scers.model;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
-public class Emergency {
+public class Emergency implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String incidentId;
     private String location;
     private LocalDateTime dateTime;
@@ -11,6 +17,12 @@ public class Emergency {
     private int numberOfPatients;
     private String description;
     private EmergencyStatus status;
+    private List<Ambulance> assignedAmbulances;
+    private List<Patient> patients;
+    private List<AssistanceRecord> assistanceRecords;
+    private HospitalTransfer hospitalTransfer;
+    private Witness reportedBy;
+    private EmergencyOperator verifiedBy;
 
     public Emergency(String incidentId, String location, String description, int numberOfPatients) {
         this.incidentId = incidentId;
@@ -21,6 +33,9 @@ public class Emergency {
         this.numberOfPatients = numberOfPatients;
         this.description = description;
         this.status = EmergencyStatus.REPORTED;
+        this.assignedAmbulances = new ArrayList<>();
+        this.patients = new ArrayList<>();
+        this.assistanceRecords = new ArrayList<>();
     }
 
     public Emergency(String incidentId, String location, LocalDateTime dateTime,
@@ -34,6 +49,9 @@ public class Emergency {
         this.numberOfPatients = numberOfPatients;
         this.description = description;
         this.status = status;
+        this.assignedAmbulances = new ArrayList<>();
+        this.patients = new ArrayList<>();
+        this.assistanceRecords = new ArrayList<>();
     }
 
     public String getIncidentId() {
@@ -68,6 +86,48 @@ public class Emergency {
         return status;
     }
 
+    public List<Ambulance> getAssignedAmbulances() {
+        return Collections.unmodifiableList(assignedAmbulances);
+    }
+
+    public void replaceAssignedAmbulance(int index, Ambulance ambulance) {
+        if (index >= 0 && index < assignedAmbulances.size() && ambulance != null) {
+            assignedAmbulances.set(index, ambulance);
+        }
+    }
+
+    public List<Patient> getPatients() {
+        return Collections.unmodifiableList(patients);
+    }
+
+    public List<AssistanceRecord> getAssistanceRecords() {
+        return Collections.unmodifiableList(assistanceRecords);
+    }
+
+    public HospitalTransfer getHospitalTransfer() {
+        return hospitalTransfer;
+    }
+
+    public void setHospitalTransfer(HospitalTransfer hospitalTransfer) {
+        this.hospitalTransfer = hospitalTransfer;
+    }
+
+    public Witness getReportedBy() {
+        return reportedBy;
+    }
+
+    public void setReportedBy(Witness reportedBy) {
+        this.reportedBy = reportedBy;
+    }
+
+    public EmergencyOperator getVerifiedBy() {
+        return verifiedBy;
+    }
+
+    public void setVerifiedBy(EmergencyOperator verifiedBy) {
+        this.verifiedBy = verifiedBy;
+    }
+
     public void verify() {
         this.status = EmergencyStatus.VERIFIED;
     }
@@ -77,11 +137,42 @@ public class Emergency {
         this.severity = severity;
     }
 
+    public void addAmbulance(Ambulance a) {
+        if (a != null && !assignedAmbulances.contains(a)) {
+            assignedAmbulances.add(a);
+        }
+    }
+
+    public void addPatient(Patient p) {
+        if (p != null && !patients.contains(p)) {
+            patients.add(p);
+            if (patients.size() > numberOfPatients) {
+                numberOfPatients = patients.size();
+            }
+        }
+    }
+
     public void updateStatus(EmergencyStatus status) {
-        this.status = status;
+        if (status != null) {
+            this.status = status;
+        }
+    }
+
+    public void addAssistanceRecord(AssistanceRecord r) {
+        if (r != null) {
+            assistanceRecords.add(r);
+        }
     }
 
     public void close() {
         this.status = EmergencyStatus.CLOSED;
+        for (Ambulance a : assignedAmbulances) {
+            a.setAvailable(true);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return incidentId + " - " + location + " (" + status + ")";
     }
 }

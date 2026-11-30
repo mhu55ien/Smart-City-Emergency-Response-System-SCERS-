@@ -1,8 +1,12 @@
 package scers.model;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
-public class AssistanceRecord {
+public class AssistanceRecord implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String recordId;
     private String description;
     private LocalDateTime recordedAt;
@@ -29,5 +33,13 @@ public class AssistanceRecord {
 
     public LocalDateTime getRecordedAt() {
         return recordedAt;
+    }
+
+    @Override
+    public String toString() {
+        String time = recordedAt != null
+                ? recordedAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                : "N/A";
+        return "[" + time + "] " + recordId + ": " + description;
     }
 }

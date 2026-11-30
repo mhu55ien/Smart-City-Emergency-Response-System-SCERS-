@@ -1,6 +1,10 @@
 package scers.model;
 
-public class Patient {
+import java.io.Serializable;
+
+public class Patient implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String patientId;
     private String name;
     private int age;
@@ -31,5 +35,10 @@ public class Patient {
 
     public void setCondition(String condition) {
         this.condition = condition;
+    }
+
+    @Override
+    public String toString() {
+        return patientId + ": " + name + " (" + age + "y) - " + condition;
     }
 }

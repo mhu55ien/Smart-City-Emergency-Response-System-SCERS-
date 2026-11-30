@@ -1,10 +1,13 @@
 package scers.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Hospital {
+public class Hospital implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String hospitalId;
     private String name;
     private String location;
@@ -48,13 +51,13 @@ public class Hospital {
 
     public void addSpecialty(String specialty) {
         if (specialty != null && !specialty.isBlank() && !offersSpecialty(specialty)) {
-            this.specialties.add(specialty);
+            this.specialties.add(specialty.trim());
         }
     }
 
     public void updateAvailability(int beds, int capacity) {
-        this.availableBeds = beds;
-        this.emergencyCapacity = capacity;
+        this.availableBeds = Math.max(0, beds);
+        this.emergencyCapacity = Math.max(0, capacity);
     }
 
     public boolean hasCapacity() {
@@ -62,14 +65,20 @@ public class Hospital {
     }
 
     public boolean offersSpecialty(String specialty) {
-        if (specialty == null) {
+        if (specialty == null || specialty.isBlank()) {
             return false;
         }
+        String needle = specialty.trim().toLowerCase();
         for (String s : specialties) {
-            if (s.equalsIgnoreCase(specialty)) {
+            if (s.equalsIgnoreCase(needle) || s.toLowerCase().contains(needle) || needle.contains(s.toLowerCase())) {
                 return true;
             }
         }
         return false;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + hospitalId + ") - Beds: " + availableBeds + ", Cap: " + emergencyCapacity;
     }
 }

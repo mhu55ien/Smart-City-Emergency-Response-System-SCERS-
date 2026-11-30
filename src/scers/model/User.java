@@ -1,6 +1,10 @@
 package scers.model;
 
-public abstract class User {
+import java.io.Serializable;
+
+public abstract class User implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String userId;
     private String name;
     private String phone;
@@ -21,5 +25,10 @@ public abstract class User {
 
     public String getPhone() {
         return phone;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + userId + ")";
     }
 }
